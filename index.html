@@ -1,0 +1,635 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com;"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binance Bot Panel - NEON CYBER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="neon.css" />
+</head>
+
+<body class="neon-body">
+  <div id="appGrid" class="app-grid">
+    <header class="topbar">
+      <div class="brand">
+        <span id="dotStatus" class="status-dot"></span>
+        <div class="brand-title">Binance Bot</div>
+        <div id="botState" class="chip">DURDU</div>
+        <div id="connState" class="chip">BAĞLI DEĞİL</div>
+        <div id="modeState" class="chip">DEMO</div>
+        <div class="chip chip-ai">
+          <span class="chip-label">AI</span>
+          <span id="aiStatusText" class="chip-value">KAPALI</span>
+          <span id="aiDot" class="chip-dot"></span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btnToggleAI" class="btn btn-accent">AI Aç</button>
+        <button id="btnStart" class="btn btn-primary">Başlat</button>
+        <button id="btnStop" class="btn btn-danger">Durdur</button>
+        <button id="btnToggleChat" class="btn btn-ghost">Sohbet</button>
+        <button id="btnToggleHistory" class="btn btn-ghost">Geçmiş</button>
+        <button id="btnOpenAssets" class="btn btn-ghost">Varlıklar</button>
+        <button id="btnToggleInspector" class="btn btn-ghost">Denetçi</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="sidebar-title">Kontrol Paneli</div>
+
+      <section class="neon-card">
+        <div class="card-title">Bot Ayarları</div>
+        <label class="neon-label">Sembol Ara</label>
+        <input id="symbolSearch" class="neon-input" placeholder="BTC, ETH, SOL..." />
+        <label class="neon-label">Sembol</label>
+        <input id="symbol" class="neon-input" value="BTCUSDT" list="symbolList" />
+        <datalist id="symbolList"></datalist>
+
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">Aralık (ms)</label>
+            <input id="interval" type="number" class="neon-input" value="2000" />
+          </div>
+          <div>
+            <label class="neon-label">Zaman Dilimi</label>
+            <select id="timeframe" class="neon-select">
+              <option value="1m">1m</option>
+              <option value="5m">5m</option>
+              <option value="15m">15m</option>
+              <option value="1h">1h</option>
+              <option value="4h">4h</option>
+              <option value="1d">1d</option>
+              <option value="1w">1w</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">Strateji Modu</label>
+            <select id="strategyMode" class="neon-select">
+              <option value="AUTO" selected>AUTO</option>
+              <option value="RSI_EMA">RSI_EMA</option>
+              <option value="GRID">GRID</option>
+              <option value="MANUAL">MANUAL</option>
+            </select>
+          </div>
+          <div>
+            <label class="neon-label">İşlem Modu</label>
+            <select id="tradeMode" class="neon-select">
+              <option value="PAPER" selected>DEMO (Spot)</option>
+              <option value="PAPER_FUTURES">DEMO (Vadeli)</option>
+              <option value="LIVE_FUTURES">CANLI (Vadeli)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="neon-label">Veri Sağlayıcı</label>
+        <select id="dataProvider" class="neon-select">
+          <option value="binance-api-node">Binance API Node (varsayılan)</option>
+          <option value="binance-rest">Binance REST</option>
+          <option value="binance-ws">Binance WS + REST</option>
+          <option value="ccxt">CCXT (opsiyonel)</option>
+        </select>
+        <div class="hint">WS seçersen fiyat websocket'ten gelir, diğeri REST'ten.</div>
+
+        <label class="check-row">
+          <input id="liveConfirm" type="checkbox" class="neon-check" />
+          <span>Canlı emir onayı (gerçek emir)</span>
+        </label>
+
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">Geçmiş</label>
+            <input id="lookback" type="number" class="neon-input" value="200" />
+          </div>
+          <div>
+            <label class="neon-label">Vadeli Kaldıraç</label>
+            <select id="futuresLeverage" class="neon-select">
+              <option value="1x">1x</option>
+              <option value="3x">3x</option>
+              <option value="5x">5x</option>
+              <option value="10x">10x</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="neon-card">
+        <div class="card-title">RSI / EMA</div>
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">EMA Fast</label>
+            <input id="emaFast" type="number" class="neon-input" value="50" />
+          </div>
+          <div>
+            <label class="neon-label">EMA Slow</label>
+            <input id="emaSlow" type="number" class="neon-input" value="200" />
+          </div>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">RSI Periyot</label>
+            <input id="rsiPeriod" type="number" class="neon-input" value="14" />
+          </div>
+          <div>
+            <label class="neon-label">Bekleme (sn)</label>
+            <input id="cooldownSec" type="number" class="neon-input" value="20" />
+          </div>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">RSI Al</label>
+            <input id="rsiBuy" type="number" class="neon-input" value="30" />
+          </div>
+          <div>
+            <label class="neon-label">RSI Sat</label>
+            <input id="rsiSell" type="number" class="neon-input" value="70" />
+          </div>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">Trend Sep (%)</label>
+            <input id="trendSepPct" type="number" step="0.01" class="neon-input" value="0.15" />
+          </div>
+          <div>
+            <label class="neon-label">RSI Gap</label>
+            <input id="rsiGap" type="number" class="neon-input" value="15" />
+          </div>
+        </div>
+        <label class="check-row">
+          <input id="autoSignalParams" type="checkbox" class="neon-check" checked />
+          <span>Otomatik (zaman dilimi bazlı)</span>
+        </label>
+        <label class="neon-label">Sinyal Hassasiyeti</label>
+        <select id="signalSensitivity" class="neon-select">
+          <option value="agresif" selected>Agresif (daha sıkı)</option>
+          <option value="dengeli">Dengeli</option>
+          <option value="guvenli">Güvenli (daha az)</option>
+        </select>
+        <div id="autoSignalHint" class="hint auto-signal-badge">Otomatik: sep=0.15, gap=15</div>
+        <label class="neon-label">İşlem Tutarı (USDT)</label>
+        <input id="positionQuote" type="number" class="neon-input" value="100" />
+      </section>
+
+      <section class="neon-card">
+        <div class="card-title">GRID Ayarları</div>
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">Grid Seviyeleri</label>
+            <input id="gridLevels" type="number" class="neon-input" value="8" />
+          </div>
+          <div>
+            <label class="neon-label">Bant (%)</label>
+            <input id="gridBandPct" type="number" class="neon-input" value="3" />
+          </div>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">Emir Tutarı (USDT)</label>
+            <input id="gridOrderQuote" type="number" class="neon-input" value="50" />
+          </div>
+          <div>
+            <label class="neon-label">Yenileme (sn)</label>
+            <input id="gridRefreshSec" type="number" class="neon-input" value="25" />
+          </div>
+        </div>
+      </section>
+
+      <section class="neon-card">
+        <div class="card-title">Risk Koruma</div>
+        <div class="field-grid">
+          <div>
+            <label class="neon-label">Max Günlük Zarar</label>
+            <input id="maxDailyLoss" type="number" class="neon-input" value="150" />
+          </div>
+          <div>
+            <label class="neon-label">Max Açık Emir</label>
+            <input id="maxOpenOrders" type="number" class="neon-input" value="8" />
+          </div>
+        </div>
+      </section>
+
+      <section class="neon-card">
+        <div class="card-title">API Anahtarları (RAM)</div>
+        <label class="neon-label">API Anahtarı</label>
+        <input id="apiKey" class="neon-input" placeholder="buraya yapıştır" />
+
+        <label class="neon-label">API Secret</label>
+        <input id="apiSecret" class="neon-input" placeholder="buraya yapıştır" />
+
+        <button id="btnSaveKeys" class="btn btn-ghost btn-block">Anahtarları Kaydet</button>
+        <div class="hint">Anahtarlar UI'da görünür. Sadece RAM'de tutulur.</div>
+      </section>
+
+      <section class="neon-card">
+        <div class="card-title">AI Ayarları</div>
+        <label class="neon-label">AI Sağlayıcı</label>
+        <select id="aiProvider" class="neon-select">
+          <option>Sağlayıcılar yükleniyor...</option>
+        </select>
+
+        <label class="neon-label">API Anahtarı (RAM)</label>
+        <input id="aiKey" class="neon-input" placeholder="buraya yapıştır" />
+
+        <label class="neon-label">Model (opsiyonel)</label>
+        <input id="aiModel" class="neon-input" placeholder="boş bırak, varsayılan kullan" />
+
+        <label class="check-row">
+          <input id="aiEnabled" type="checkbox" class="neon-check" />
+          <span>AI önerileri aktif</span>
+        </label>
+
+        <label class="check-row">
+          <input id="aiAutoApply" type="checkbox" class="neon-check" />
+          <span>Otomatik uygula (sadece DEMO)</span>
+        </label>
+
+        <div class="hint">Web + Öğrenme</div>
+        <label class="check-row">
+          <input id="aiWebEnabled" type="checkbox" class="neon-check" />
+          <span>Web destekli cevaplar</span>
+        </label>
+
+        <label class="neon-label">Web Sağlayıcı</label>
+        <select id="aiWebProvider" class="neon-select">
+          <option value="tavily">Tavily</option>
+          <option value="brave">Brave Arama</option>
+          <option value="serpapi">SerpAPI</option>
+          <option value="bing">Bing Web Arama</option>
+          <option value="google_cse">Google CSE</option>
+        </select>
+
+        <label class="neon-label">Web API Anahtarı (RAM)</label>
+        <input id="aiWebKey" class="neon-input" placeholder="web api anahtarı" />
+        <label class="neon-label">Google CSE ID (opsiyonel)</label>
+        <input id="aiWebCseId" class="neon-input" placeholder="cx=..." />
+
+        <label class="check-row">
+          <input id="aiMemoryEnabled" type="checkbox" class="neon-check" />
+          <span>Yerel öğrenme (log + işlem)</span>
+        </label>
+
+        <label class="neon-label">Prompt Kuralları URL</label>
+        <input id="aiPromptUrl" class="neon-input" placeholder="https://.../prompt.txt" />
+        <button id="btnUpdatePrompt" class="btn btn-ghost btn-block">Kuralları Güncelle</button>
+        <div id="aiPromptStatus" class="hint">Kurallar: yüklenmedi</div>
+
+        <button id="btnSaveAI" class="btn btn-ghost btn-block">AI Ayarlarını Kaydet</button>
+      </section>
+
+      <section class="neon-card">
+        <div class="card-title">Entegrasyonlar</div>
+        <label class="check-row">
+          <input id="notifyEnabled" type="checkbox" class="neon-check" />
+          <span>Bildirimler aktif</span>
+        </label>
+        <label class="check-row">
+          <input id="notifyOnOrder" type="checkbox" class="neon-check" />
+          <span>Emir dolunca</span>
+        </label>
+        <label class="check-row">
+          <input id="notifyOnError" type="checkbox" class="neon-check" />
+          <span>Hata olunca</span>
+        </label>
+        <label class="check-row">
+          <input id="notifyOnWarn" type="checkbox" class="neon-check" />
+          <span>Uyarı olunca</span>
+        </label>
+
+        <div class="hint">Telegram</div>
+        <label class="neon-label">Bot Token</label>
+        <input id="tgToken" class="neon-input" placeholder="123:ABC..." />
+        <label class="neon-label">Chat ID</label>
+        <input id="tgChatId" class="neon-input" placeholder="chat id" />
+
+        <div class="hint">Discord</div>
+        <label class="neon-label">Webhook URL</label>
+        <input id="discordWebhook" class="neon-input" placeholder="https://discord.com/api/webhooks/..." />
+
+        <div class="hint">Slack</div>
+        <label class="neon-label">Webhook URL</label>
+        <input id="slackWebhook" class="neon-input" placeholder="https://hooks.slack.com/services/..." />
+
+        <div class="hint">Twilio SMS</div>
+        <label class="neon-label">Account SID</label>
+        <input id="twilioSid" class="neon-input" placeholder="AC..." />
+        <label class="neon-label">Auth Token</label>
+        <input id="twilioToken" class="neon-input" placeholder="token" />
+        <label class="neon-label">From</label>
+        <input id="twilioFrom" class="neon-input" placeholder="+123456789" />
+        <label class="neon-label">To</label>
+        <input id="twilioTo" class="neon-input" placeholder="+123456789" />
+
+        <button id="btnSaveIntegrations" class="btn btn-ghost btn-block">Entegrasyonları Kaydet</button>
+        <button id="btnTestNotify" class="btn btn-ghost btn-block">Bildirim Testi</button>
+      </section>
+    </aside>
+
+    <main class="main">
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Bakiye</div>
+      <div class="kpi-value" id="kpiBalance">--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Açık PnL</div>
+      <div class="kpi-value" id="kpiPnl">--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Günlük İşlem</div>
+      <div class="kpi-value" id="kpiTrades">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Gecikme</div>
+      <div class="kpi-value" id="kpiLatency">--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Fiyat</div>
+      <div class="kpi-value" id="kpiPrice">--</div>
+    </div>
+  </section>
+
+    <div class="positions-grid">
+    <section class="neon-card">
+            <div class="section-row">
+              <div class="section-title">Aktif Pozisyonlar</div>
+              <div id="positionsMeta" class="section-meta">son güncelleme: --</div>
+            </div>
+            <div class="table-wrap">
+              <table class="neon-table">
+                <thead>
+                  <tr>
+                    <th>Sembol</th>
+                    <th>Tür</th>
+                    <th>Miktar</th>
+                    <th>Giriş</th>
+                    <th>Cari</th>
+                    <th>K/Z</th>
+                    <th>%</th>
+                  </tr>
+                </thead>
+                <tbody id="positionsTbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+    <section class="neon-card">
+            <div class="section-row">
+              <div class="section-title">Emirler / Olaylar</div>
+              <div id="ordersMeta" class="section-meta">son güncelleme: --</div>
+            </div>
+            <div class="table-wrap">
+              <table class="neon-table">
+                <thead>
+                  <tr>
+                    <th>Saat</th>
+                    <th>Sembol</th>
+                    <th>Yön</th>
+                    <th>Miktar</th>
+                    <th>Fiyat</th>
+                    <th>Durum</th>
+                    <th>ID</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTbody"></tbody>
+              </table>
+            </div>
+          </section>
+  </div>
+
+<div class="trade-grid">
+    <section class="neon-card orderbook-card">
+      <div class="section-row">
+        <div class="section-title">Emir Defteri</div>
+        <div id="orderbookMeta" class="section-meta">--</div>
+      </div>
+      <div class="orderbook-head">
+        <span>Fiyat (USDT)</span>
+        <span>Miktar</span>
+        <span>Toplam</span>
+      </div>
+      <div id="orderbookAsks" class="orderbook-list"></div>
+      <div id="orderbookSpread" class="orderbook-spread">--</div>
+      <div id="orderbookBids" class="orderbook-list"></div>
+    </section>
+    <section class="neon-card wide-card chart-card">
+        <div class="chart-shell">
+          <div class="chart-head">
+            <div class="pair-block">
+              <div class="pair-line">
+                <span id="candleSymbol" class="pair-symbol">--</span>
+                <span id="chartLastPrice" class="pair-price">--</span>
+                <span id="chartChange" class="pair-change">--</span>
+              </div>
+              <div class="pair-sub">Piyasa Fiyatı <span id="chartFiat">--</span></div>
+            </div>
+            <div class="chart-metrics">
+              <div class="metric">
+                <span>24s Değ.</span>
+                <strong id="chartChange24">--</strong>
+              </div>
+              <div class="metric">
+                <span>24s Yüksek</span>
+                <strong id="chartHigh">--</strong>
+              </div>
+              <div class="metric">
+                <span>24s Düşük</span>
+                <strong id="chartLow">--</strong>
+              </div>
+              <div class="metric">
+                <span id="chartVolBaseLabel">24s Hacim (Baz)</span>
+                <strong id="chartVolBase">--</strong>
+              </div>
+              <div class="metric">
+                <span id="chartVolQuoteLabel">24s Hacim (Kotasyon)</span>
+                <strong id="chartVolQuote">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-tabs-row">
+            <div class="chart-tabs">
+              <button class="chart-tab active" data-tab="chart">Grafik</button>
+              <button class="chart-tab" data-tab="info">Bilgi</button>
+              <button class="chart-tab" data-tab="data">İşlem Verileri</button>
+              <button class="chart-tab" data-tab="analysis">İşlem Analizi</button>
+              <button class="chart-tab" data-tab="square">Kare</button>
+            </div>
+            <div class="chart-views">
+              <button class="view-btn active" data-view="original">Orijinal</button>
+              <button class="view-btn" data-view="tradingview">TradingView</button>
+              <button class="view-btn" data-view="depth">Derinlik</button>
+            </div>
+          </div>
+
+          <div class="chart-toolbar">
+            <div class="tf-group">
+              <button class="tf-btn" data-tf="1m">1M</button>
+              <button class="tf-btn" data-tf="5m">5M</button>
+              <button class="tf-btn" data-tf="15m">15M</button>
+              <button class="tf-btn" data-tf="1h">1H</button>
+              <button class="tf-btn" data-tf="4h">4H</button>
+              <button class="tf-btn" data-tf="1d">1D</button>
+              <button class="tf-btn" data-tf="1w">1W</button>
+              <span id="candleTimeframe" class="tf-pill">--</span>
+            </div>
+            <div class="tool-group">
+              <button class="tool-btn" data-tool="cross">Artı</button>
+              <button class="tool-btn" data-tool="trend">Trend</button>
+              <button class="tool-btn" data-tool="fib">Fibo</button>
+              <button class="tool-btn" data-tool="draw">Çizim</button>
+            </div>
+          </div>
+
+          <div class="chart-meta-row">
+            <div id="candleMeta" class="section-meta">son güncelleme: --</div>
+            <div class="ohlc-row">
+              <span>O <strong id="chartOpen">--</strong></span>
+              <span>H <strong id="chartHighInline">--</strong></span>
+              <span>L <strong id="chartLowInline">--</strong></span>
+              <span>C <strong id="chartCloseInline">--</strong></span>
+              <span>DEĞ <strong id="chartChangeInline">--</strong></span>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="candleChart"></canvas>
+            <div id="candleEmpty" class="chart-empty">Mum verisi bekleniyor...</div>
+          </div>
+        </div>
+      </section>
+
+    <div class="market-stack">
+      <section class="neon-card market-card">
+        <div class="section-row">
+          <div class="section-title">Piyasalar</div>
+          <div id="marketMeta" class="section-meta">--</div>
+        </div>
+        <div class="market-tabs">
+          <button class="market-tab active" data-quote="USDT">USDT</button>
+          <button class="market-tab" data-quote="USDC">USDC</button>
+          <button class="market-tab" data-quote="FDUSD">FDUSD</button>
+          <button class="market-tab" data-quote="TUSD">TUSD</button>
+          <button class="market-tab" data-quote="TRY">TRY</button>
+          <button class="market-tab" data-quote="BTC">BTC</button>
+          <button class="market-tab" data-quote="ETH">ETH</button>
+          <button class="market-tab" data-quote="ALL">TÜM</button>
+        </div>
+        <input id="marketSearch" class="neon-input" placeholder="Ara" />
+        <div class="market-head">
+          <span>Parite</span>
+          <span>Son</span>
+          <span>24s</span>
+        </div>
+        <div id="marketList" class="market-list"></div>
+      </section>
+
+      <section class="neon-card trades-card">
+        <div class="section-row">
+          <div class="section-title">Piyasa İşlemleri</div>
+          <div id="tradesMeta" class="section-meta">--</div>
+        </div>
+        <div class="trades-head">
+          <span>Fiyat</span>
+          <span>Miktar</span>
+          <span>Saat</span>
+        </div>
+        <div id="tradesList" class="trades-list"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+    <section id="inspectorPanel" class="inspector">
+      <div class="section-row">
+        <div class="section-title">Denetçi</div>
+        <div class="button-row">
+          <button id="btnErrorsOnly" class="btn btn-ghost btn-mini">Hatalar</button>
+          <button id="btnAllLogs" class="btn btn-ghost btn-mini">Hepsi</button>
+          <button id="btnClearLog" class="btn btn-ghost btn-mini">Temizle</button>
+          <button id="btnCloseInspector" class="btn btn-ghost btn-mini">X</button>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <div class="neon-card">
+          <div class="kpi-label">Son Fiyat</div>
+          <div class="kpi-value small" id="insLastPrice">--</div>
+        </div>
+        <div class="neon-card">
+          <div class="kpi-label">Bağlantı</div>
+          <div class="kpi-value small" id="insConn">--</div>
+        </div>
+        <div class="neon-card">
+          <div class="kpi-label">Motor</div>
+          <div class="kpi-value small" id="insState">--</div>
+        </div>
+        <div class="neon-card">
+          <div class="kpi-label">Gecikme</div>
+          <div class="kpi-value small" id="insLatency">--</div>
+        </div>
+      </div>
+
+      <div class="neon-card">
+        <div class="section-title">Son Karar</div>
+        <div class="hint" id="insWhy">--</div>
+      </div>
+
+      <div class="neon-card log-card">
+        <div class="section-title">Canlı Log</div>
+        <div id="logBox" class="log-box"></div>
+      </div>
+
+    </section>
+  </div>
+
+  <section id="chatFloat" class="chat-float hidden">
+    <div class="chat-float-header">
+      <div class="section-title">AI Sohbet</div>
+      <div class="button-row">
+        <button id="btnMinimizeChat" class="btn btn-ghost btn-mini">Küçült</button>
+        <button id="btnCloseChat" class="btn btn-ghost btn-mini">X</button>
+      </div>
+    </div>
+    <div id="chatBox" class="chat-box chat-box-large"></div>
+    <div class="chat-input-row">
+      <textarea id="chatInput" class="neon-input chat-textarea" rows="2" placeholder="Soru yaz..."></textarea>
+      <button id="btnSendChat" class="btn btn-primary">Gönder</button>
+    </div>
+  </section>
+
+  <section id="historyFloat" class="history-float hidden">
+    <div class="chat-float-header">
+      <div class="section-title">İşlem Geçmişi</div>
+      <div class="button-row">
+        <button id="btnCloseHistory" class="btn btn-ghost btn-mini">X</button>
+      </div>
+    </div>
+    <div class="history-toolbar">
+      <select id="historyFilter" class="neon-select">
+        <option value="filled" selected>DOLU İŞLEMLER</option>
+        <option value="all">TÜM KAYITLAR</option>
+      </select>
+      <select id="historySide" class="neon-select">
+        <option value="all" selected>TÜM YÖNLER</option>
+        <option value="buy">SADECE AL</option>
+        <option value="sell">SADECE SAT</option>
+      </select>
+      <label class="history-toggle">
+        <input id="historyProfitOnly" type="checkbox" class="neon-check" />
+        <span>Sadece karlı</span>
+      </label>
+      <input id="historySearch" class="neon-input" placeholder="Sembol / ID ara..." />
+    </div>
+    <div id="historyGrid" class="history-grid"></div>
+  </section>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>
+
+
+

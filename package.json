@@ -1,0 +1,16 @@
+{
+  "name": "binancebotapp",
+  "version": "1.0.0",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^30.0.0"
+  },
+  "dependencies": {
+    "binance-api-node": "^0.12.7",
+    "dotenv": "^16.4.5"
+  }
+}

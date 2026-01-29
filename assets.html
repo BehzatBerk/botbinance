@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binance Bot - Varlıklar</title>
+  <link rel="stylesheet" href="neon.css" />
+</head>
+
+<body class="neon-body">
+  <div class="assets-page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot status-dot-on"></span>
+        <div class="brand-title">Varlıklar</div>
+        <div id="assetsMeta" class="section-meta">son güncelleme: --</div>
+      </div>
+      <div class="actions">
+        <button id="btnRefreshAssets" class="btn btn-ghost">Yenile</button>
+        <button id="btnCloseAssets" class="btn btn-danger">Kapat</button>
+      </div>
+    </header>
+
+    <main class="assets-main">
+      <section class="neon-card assets-card">
+        <div class="asset-grid">
+          <div class="asset-panel">
+            <div class="asset-head">
+              <div class="asset-title">Semboller</div>
+              <div id="symbolCounts" class="asset-count">Spot: -- | Vadeli: --</div>
+            </div>
+            <div class="asset-controls">
+              <select id="symbolType" class="neon-select">
+                <option value="spot" selected>Spot</option>
+                <option value="futures">Vadeli</option>
+              </select>
+              <input id="symbolSearch" class="neon-input" placeholder="Sembol ara (BTC, ETH...)" />
+            </div>
+            <div id="symbolListBox" class="asset-list"></div>
+          </div>
+
+          <div class="asset-panel">
+            <div class="asset-head">
+              <div class="asset-title">Coin Listesi</div>
+              <div id="coinCount" class="asset-count">--</div>
+            </div>
+            <input id="coinSearch" class="neon-input" placeholder="Coin ara (BTC, ETH...)" />
+            <div id="coinListBox" class="asset-list"></div>
+          </div>
+
+          <div class="asset-panel">
+            <div class="asset-head">
+              <div class="asset-title">Bakiye</div>
+              <div id="balanceCount" class="asset-count">--</div>
+            </div>
+            <div class="asset-controls">
+              <select id="balanceType" class="neon-select">
+                <option value="all" selected>Hepsi</option>
+                <option value="spot">Spot</option>
+                <option value="futures">Vadeli</option>
+              </select>
+              <label class="check-row asset-check">
+                <input id="balanceShowZero" type="checkbox" class="neon-check" />
+                <span>Sıfırları göster</span>
+              </label>
+            </div>
+            <input id="balanceSearch" class="neon-input" placeholder="Varlık ara (USDT...)" />
+            <div id="balanceHeader" class="balance-row head"></div>
+            <div id="balanceListBox" class="balance-list"></div>
+            <div id="balanceHint" class="hint">API anahtarı girilmediyse bakiye gelmez.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./assets.js"></script>
+</body>
+</html>
